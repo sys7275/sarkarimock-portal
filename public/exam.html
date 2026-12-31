@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Exam Tracks & CBT Mock Test — SarkariMock Pro</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand-wrap" href="/">
+      <div class="brand-logo">SM</div>
+      <div>
+        <div class="brand-title">SarkariMock Pro</div>
+        <div class="brand-sub">All-India Govt Exam Prep</div>
+      </div>
+    </a>
+    <nav class="nav-links">
+      <a href="/">Home</a>
+      <a href="/exam.html" class="active">Exam Tracks</a>
+      <a href="/admin.html">Admin Panel</a>
+    </nav>
+  </header>
+
+  <main class="container">
+    <section id="track-setup" class="card">
+      <div class="section-head" style="margin-top:0;">
+        <div>
+          <h1 id="board-heading" style="margin:0;">Exam Tracks</h1>
+          <div id="board-subtitle" class="muted">Sub-exam chunein aur CBT mock test start karein.</div>
+        </div>
+        <span id="board-lang-badge" class="badge">Language: --</span>
+      </div>
+
+      <div id="subexam-cards" class="grid-2"></div>
+
+      <div class="grid-2" style="margin-top:18px;">
+        <div>
+          <label for="exam-select">Exam Category</label>
+          <select id="exam-select"></select>
+        </div>
+        <div>
+          <label for="subexam-select">Sub-Exam</label>
+          <select id="subexam-select"></select>
+        </div>
+      </div>
+
+      <div class="actions">
+        <span id="q-count-badge" class="tag-pill">0 Questions</span>
+        <button id="start-btn" class="btn primary">Start Mock Test</button>
+      </div>
+      <p id="setup-msg" class="muted"></p>
+    </section>
+
+    <section id="test-view" class="card hidden">
+      <div class="test-header">
+        <div>
+          <h2 id="test-title">Mock Test</h2>
+          <span id="test-lang" class="badge"></span>
+        </div>
+        <div id="timer" class="timer">30:00</div>
+      </div>
+      <div id="question-box"></div>
+      <div class="actions between">
+        <div>
+          <button id="prev-btn" class="btn">Previous</button>
+          <button id="next-btn" class="btn">Next</button>
+          <button id="review-btn" class="btn warn">Mark for Review</button>
+        </div>
+        <button id="submit-btn" class="btn danger">Submit Test</button>
+      </div>
+      <div id="palette" class="palette"></div>
+    </section>
+
+    <section id="result-view" class="card hidden">
+      <h2>Test Result</h2>
+      <div id="result-summary" class="summary"></div>
+      <div id="result-solutions"></div>
+      <div class="actions">
+        <button id="retry-btn" class="btn primary">Choose Another Sub-Exam</button>
+        <a href="/" class="btn">Back to Home</a>
+      </div>
+    </section>
+  </main>
+
+  <script src="exam.js"></script>
+</body>
+</html>

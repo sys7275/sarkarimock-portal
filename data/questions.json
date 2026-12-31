@@ -1,0 +1,19 @@
+[
+  {
+    "id": "q_seed_2",
+    "exam": "GATE",
+    "subExam": "CS & IT",
+    "language": "en",
+    "question": "Which data structure is primarily used for Breadth-First Search (BFS) traversal of a graph?",
+    "options": [
+      "Stack",
+      "Queue",
+      "Priority Queue",
+      "Hash Table"
+    ],
+    "correctIndex": 1,
+    "marks": 1,
+    "negativeMarks": 0.33,
+    "explanation": "BFS explores vertices level by level using a FIFO queue."
+  }
+]

@@ -1,0 +1,1340 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="icon" href="data:,">
+  <title>SarkariMock Pro — Indian Govt Exam Mock Test Portal</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://accounts.google.com/gsi/client" async defer></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'system-ui', 'sans-serif'] },
+          colors: {
+            brand: {
+              50: '#eef2ff',
+              100: '#e0e7ff',
+              500: '#6366f1',
+              600: '#4f46e5',
+              700: '#4338ca',
+              900: '#312e81',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #f1f5f9; }
+    ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+    .fade-in { animation: fadeIn 0.25s ease-in-out; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+    .option-card input:checked + div {
+      border-color: #4f46e5;
+      background-color: #eef2ff;
+      color: #312e81;
+    }
+    .option-card input:checked + div .option-badge {
+      background-color: #4f46e5;
+      color: #ffffff;
+      border-color: #4f46e5;
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 font-sans min-h-screen flex flex-col">
+
+  <!-- NAVBAR -->
+  <header id="main-navbar" class="bg-white border-b border-slate-200 sticky top-0 z-40 shadow-sm">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex items-center justify-between h-16 gap-4">
+        <button onclick="navigate('home')" class="flex items-center gap-2.5 text-left focus:outline-none">
+          <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-600 to-blue-600 flex items-center justify-center text-white shadow-md">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/>
+            </svg>
+          </div>
+          <div>
+            <div class="font-extrabold text-lg leading-tight tracking-tight text-slate-900">Sarkari<span class="text-indigo-600">Mock</span> Pro</div>
+            <div class="text-[11px] font-medium text-slate-500 hidden sm:block">All-India Govt Exam Prep</div>
+          </div>
+        </button>
+
+        <div class="hidden md:flex flex-1 max-w-md mx-4">
+          <div class="relative w-full">
+            <svg class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 11a6 6 0 11-12 0 6 6 0 0112 0z"/>
+            </svg>
+            <input id="search-input" type="text" placeholder="Search SSC CGL, PET, NTPC, GATE, CUET PG..."
+              oninput="handleSearch(this.value)"
+              class="w-full pl-10 pr-4 py-2 text-sm bg-slate-100 border border-transparent rounded-xl focus:bg-white focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100 outline-none transition">
+          </div>
+        </div>
+
+        <nav class="flex items-center gap-1 sm:gap-2">
+          <button onclick="navigate('home')" data-nav="home" class="nav-btn px-3 py-2 rounded-lg text-sm font-semibold text-indigo-600 bg-indigo-50 transition">Home</button>
+          <button onclick="navigate('exams')" data-nav="exams" class="nav-btn px-3 py-2 rounded-lg text-sm font-semibold text-slate-600 hover:bg-slate-100 transition">All Exams</button>
+          <button onclick="navigate('progress')" data-nav="progress" class="nav-btn px-3 py-2 rounded-lg text-sm font-semibold text-slate-600 hover:bg-slate-100 transition">My Progress</button>
+          <a href="/admin.html" class="px-3 py-2 rounded-lg text-sm font-semibold text-slate-600 hover:bg-slate-100 transition">Admin</a>
+
+          <div id="auth-guest-actions" class="flex items-center gap-1.5 ml-1">
+            <button onclick="openAuthModal('login')" class="px-3 py-2 rounded-lg text-sm font-semibold text-indigo-600 hover:bg-indigo-50 transition">Login</button>
+            <button onclick="openAuthModal('signup')" class="px-3 py-2 rounded-lg text-sm font-bold bg-indigo-600 hover:bg-indigo-700 text-white shadow-sm transition">Sign Up</button>
+          </div>
+          <div id="auth-user-actions" class="hidden items-center gap-1.5 ml-1">
+            <span id="auth-user-name" class="px-2.5 py-1.5 rounded-lg bg-emerald-50 text-emerald-700 text-xs font-bold border border-emerald-200 max-w-[130px] truncate">Student</span>
+            <button onclick="logoutUser()" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold text-rose-600 hover:bg-rose-50 border border-rose-200 transition">Logout</button>
+          </div>
+        </nav>
+      </div>
+    </div>
+  </header>
+
+  <main class="flex-1 w-full">
+    <!-- 1. HOME -->
+    <section id="view-home" class="fade-in">
+      <div class="bg-gradient-to-br from-indigo-900 via-indigo-800 to-blue-700 text-white">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16">
+          <div class="grid lg:grid-cols-12 gap-8 items-center">
+            <div class="lg:col-span-7 space-y-5">
+              <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 backdrop-blur text-indigo-100 text-xs font-semibold tracking-wide border border-white/15">
+                <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                Updated CBT Pattern 2026 • 15 Sets per Sub-Exam • Hindi & English
+              </span>
+              <h1 class="text-3xl sm:text-5xl font-extrabold leading-tight tracking-tight">
+                Crack Your Dream <span class="text-amber-300">Government Exam</span> with Real CBT Mock Tests
+              </h1>
+              <p class="text-indigo-100 text-base sm:text-lg max-w-2xl leading-relaxed">
+                Practice full-featured computer-based mock tests for <strong>SSC, UPSSSC, Railway (RRB), UPESSC</strong> in <strong>Hindi</strong>, and <strong>GATE, CUET PG</strong> in <strong>English</strong>.
+              </p>
+              <div class="flex flex-wrap gap-3 pt-2">
+                <button onclick="document.getElementById('categories-section').scrollIntoView({behavior:'smooth'})"
+                  class="px-6 py-3 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-900 font-bold text-sm shadow-lg transition transform hover:-translate-y-0.5">
+                  Start Practicing Free
+                </button>
+                <button onclick="navigate('progress')"
+                  class="px-6 py-3 rounded-xl bg-white/10 hover:bg-white/20 text-white font-semibold text-sm border border-white/20 transition">
+                  View My Progress
+                </button>
+              </div>
+            </div>
+            <div class="lg:col-span-5">
+              <div class="bg-white/10 backdrop-blur-md border border-white/15 rounded-2xl p-6 grid grid-cols-2 gap-4">
+                <div class="bg-white/10 rounded-xl p-4">
+                  <div class="text-3xl font-extrabold text-white">6</div>
+                  <div class="text-xs text-indigo-100 mt-1">Major Exam Boards</div>
+                </div>
+                <div class="bg-white/10 rounded-xl p-4">
+                  <div class="text-3xl font-extrabold text-amber-300" id="hero-subexams-count">22</div>
+                  <div class="text-xs text-indigo-100 mt-1">Sub-Exam Tracks</div>
+                </div>
+                <div class="bg-white/10 rounded-xl p-4">
+                  <div class="text-3xl font-extrabold text-emerald-300" id="hero-questions-count">0</div>
+                  <div class="text-xs text-indigo-100 mt-1">Uploaded Questions</div>
+                </div>
+                <div class="bg-white/10 rounded-xl p-4">
+                  <div class="text-3xl font-extrabold text-sky-300" id="hero-attempted-count">0</div>
+                  <div class="text-xs text-indigo-100 mt-1">Tests Attempted</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div id="categories-section" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
+          <div>
+            <h2 class="text-2xl sm:text-3xl font-bold text-slate-900">Choose Your Exam Category</h2>
+            <p class="text-slate-500 mt-1 text-sm sm:text-base">Click any exam board below to explore sub-exams, 15 sets, and start your mock test.</p>
+          </div>
+          <div id="search-status" class="text-sm font-medium text-indigo-600 hidden"></div>
+        </div>
+        <div id="category-grid" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-6"></div>
+      </div>
+    </section>
+
+    <!-- 2. ALL EXAMS / SUB-EXAMS -->
+    <section id="view-exams" class="hidden fade-in max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-8">
+        <div>
+          <button onclick="navigate('home')" class="inline-flex items-center gap-1.5 text-sm font-semibold text-indigo-600 hover:text-indigo-700 mb-2">
+            ← Back to Categories
+          </button>
+          <h2 id="subexams-title" class="text-2xl sm:text-3xl font-bold text-slate-900">All Sub-Exams</h2>
+          <p id="subexams-desc" class="text-slate-500 text-sm mt-1">Select a sub-exam below to choose Set 1–15 and launch the CBT mock test.</p>
+        </div>
+        <div id="category-filter-pills" class="flex flex-wrap gap-2"></div>
+      </div>
+      <div id="subexams-grid" class="grid md:grid-cols-2 lg:grid-cols-3 gap-5"></div>
+    </section>
+
+    <!-- 3. MY PROGRESS -->
+    <section id="view-progress" class="hidden fade-in max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-8">
+        <div>
+          <h2 class="text-2xl sm:text-3xl font-bold text-slate-900">My Progress & Test History</h2>
+          <p id="progress-sync-note" class="text-slate-500 text-sm mt-1">Synced with browser storage & backend attempts.</p>
+        </div>
+        <button onclick="clearHistoryPrompt()" class="px-4 py-2 rounded-xl border border-rose-200 text-rose-600 hover:bg-rose-50 text-sm font-semibold transition">
+          Clear Local History
+        </button>
+      </div>
+
+      <div class="grid sm:grid-cols-3 gap-5 mb-8">
+        <div class="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm">
+          <div class="text-sm font-medium text-slate-500">Total Tests Attempted</div>
+          <div id="prog-total-tests" class="text-3xl font-extrabold text-slate-900 mt-2">0</div>
+        </div>
+        <div class="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm">
+          <div class="text-sm font-medium text-slate-500">Average Accuracy</div>
+          <div id="prog-avg-accuracy" class="text-3xl font-extrabold text-indigo-600 mt-2">0%</div>
+        </div>
+        <div class="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm">
+          <div class="text-sm font-medium text-slate-500">Best Score %</div>
+          <div id="prog-best-score" class="text-3xl font-extrabold text-emerald-600 mt-2">0%</div>
+        </div>
+      </div>
+
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="bg-slate-50 border-b border-slate-200 text-xs uppercase tracking-wider text-slate-500">
+                <th class="px-6 py-4 font-semibold">Exam / Sub-Exam / Set</th>
+                <th class="px-6 py-4 font-semibold">Date</th>
+                <th class="px-6 py-4 font-semibold">Score</th>
+                <th class="px-6 py-4 font-semibold">Accuracy</th>
+                <th class="px-6 py-4 font-semibold">C / I / S</th>
+                <th class="px-6 py-4 font-semibold">Time Taken</th>
+              </tr>
+            </thead>
+            <tbody id="history-tbody" class="divide-y divide-slate-100 text-sm"></tbody>
+          </table>
+        </div>
+        <div id="history-empty" class="hidden py-16 text-center px-4">
+          <h3 class="text-lg font-bold text-slate-900">No tests attempted yet</h3>
+          <p class="text-slate-500 text-sm mt-1 mb-5">Take your first mock test to start tracking your accuracy and scores.</p>
+          <button onclick="navigate('home')" class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold transition">Browse Exams</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. CBT VIEW -->
+    <section id="view-cbt" class="hidden min-h-screen flex flex-col bg-slate-100">
+      <div class="bg-slate-900 text-white px-4 sm:px-6 py-3 flex items-center justify-between gap-4 sticky top-0 z-30 shadow-md">
+        <div class="min-w-0">
+          <div id="cbt-exam-title" class="font-bold text-sm sm:text-base truncate">Mock Test</div>
+          <div id="cbt-exam-scheme" class="text-xs text-slate-300">Language: --</div>
+        </div>
+        <div class="flex items-center gap-3 sm:gap-5 shrink-0">
+          <div class="flex items-center gap-2 bg-slate-800 border border-slate-700 px-3 py-1.5 rounded-lg">
+            <span id="cbt-timer" class="font-mono font-bold text-sm sm:text-base text-amber-300">60:00</span>
+          </div>
+          <button onclick="openSubmitModal()" class="px-4 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs sm:text-sm font-bold shadow transition">
+            Submit Test
+          </button>
+        </div>
+      </div>
+
+      <div class="flex-1 max-w-7xl w-full mx-auto p-4 sm:p-6 grid lg:grid-cols-12 gap-5 items-start">
+        <div class="lg:col-span-8 xl:col-span-9 bg-white rounded-2xl border border-slate-200 shadow-sm flex flex-col overflow-hidden">
+          <div class="px-5 sm:px-6 py-4 bg-slate-50 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-3">
+              <span id="q-number-badge" class="font-bold text-slate-900 text-sm sm:text-base">Question 1</span>
+              <span id="q-lang-tag" class="px-2.5 py-0.5 rounded-full bg-indigo-100 text-indigo-700 text-xs font-semibold">Hindi</span>
+            </div>
+            <div class="flex items-center gap-2 text-xs font-semibold">
+              <span id="q-pos-badge" class="px-2 py-1 rounded bg-emerald-50 text-emerald-700 border border-emerald-200">+1</span>
+              <span id="q-neg-badge" class="px-2 py-1 rounded bg-rose-50 text-rose-700 border border-rose-200">-0.25</span>
+            </div>
+          </div>
+
+          <div id="cbt-question-area" class="p-5 sm:p-8 flex-1">
+            <div id="q-chart-wrap" class="hidden mb-6 p-3 rounded-2xl border border-slate-200 bg-slate-50">
+              <div class="flex items-center justify-between gap-2 mb-2">
+                <span id="q-chart-range-badge" class="px-2.5 py-0.5 rounded-full bg-indigo-100 text-indigo-700 text-xs font-bold">Chart / Diagram</span>
+                <button type="button" onclick="openChartModal(document.getElementById('q-chart-img').src, document.getElementById('q-chart-caption').textContent)"
+                  class="text-xs font-semibold text-indigo-600 hover:underline">Zoom</button>
+              </div>
+              <img id="q-chart-img" src="" alt="Question chart"
+                onclick="openChartModal(this.src, document.getElementById('q-chart-caption').textContent)"
+                class="max-h-80 w-auto max-w-full rounded-xl border border-slate-200 bg-white p-2 cursor-zoom-in shadow-sm">
+              <p id="q-chart-caption" class="text-xs text-slate-500 mt-2"></p>
+            </div>
+
+            <p id="q-text" class="text-slate-900 text-base sm:text-lg font-medium leading-relaxed mb-6"></p>
+            <div id="q-options" class="space-y-3"></div>
+          </div>
+
+          <div class="px-5 sm:px-6 py-4 bg-slate-50 border-t border-slate-200 flex flex-wrap items-center justify-between gap-3">
+            <div class="flex flex-wrap gap-2">
+              <button onclick="prevQuestion()" id="btn-prev" class="px-4 py-2.5 rounded-xl bg-white border border-slate-300 hover:bg-slate-100 text-slate-700 text-sm font-semibold transition">← Previous</button>
+              <button onclick="clearResponse()" class="px-4 py-2.5 rounded-xl bg-white border border-slate-300 hover:bg-rose-50 hover:text-rose-600 text-slate-600 text-sm font-semibold transition">Clear Response</button>
+            </div>
+            <div class="flex flex-wrap gap-2">
+              <button onclick="markForReviewAndNext()" class="px-4 py-2.5 rounded-xl bg-purple-600 hover:bg-purple-700 text-white text-sm font-semibold shadow-sm transition">Mark for Review & Next</button>
+              <button onclick="saveAndNext()" id="btn-save-next" class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-bold shadow-sm transition">Save & Next →</button>
+            </div>
+          </div>
+        </div>
+
+        <aside class="lg:col-span-4 xl:col-span-3 bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sticky top-20">
+          <h3 class="font-bold text-slate-900 text-sm uppercase tracking-wider mb-4">Question Palette</h3>
+          <div class="grid grid-cols-2 gap-2.5 text-xs mb-5 pb-4 border-b border-slate-100">
+            <div class="flex items-center gap-2"><span id="cnt-answered" class="w-6 h-6 rounded-md bg-emerald-500 text-white font-bold flex items-center justify-center">0</span><span>Answered</span></div>
+            <div class="flex items-center gap-2"><span id="cnt-not-answered" class="w-6 h-6 rounded-md bg-rose-500 text-white font-bold flex items-center justify-center">0</span><span>Not Ans</span></div>
+            <div class="flex items-center gap-2"><span id="cnt-marked" class="w-6 h-6 rounded-md bg-purple-600 text-white font-bold flex items-center justify-center">0</span><span>Marked</span></div>
+            <div class="flex items-center gap-2"><span id="cnt-not-visited" class="w-6 h-6 rounded-md bg-slate-200 text-slate-700 font-bold flex items-center justify-center">0</span><span>Unvisited</span></div>
+          </div>
+          <div id="palette-grid" class="grid grid-cols-5 gap-1.5 mb-5 max-h-[420px] overflow-y-auto pr-1"></div>
+          <button onclick="openSubmitModal()" class="w-full py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-sm font-bold transition">Submit Final Test</button>
+        </aside>
+      </div>
+    </section>
+
+    <!-- 5. RESULT -->
+    <section id="view-result" class="hidden fade-in max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
+      <div class="bg-white rounded-3xl border border-slate-200 shadow-sm overflow-hidden mb-8">
+        <div class="bg-gradient-to-r from-indigo-700 to-blue-600 px-6 sm:px-8 py-8 text-white flex flex-col sm:flex-row sm:items-center justify-between gap-6">
+          <div>
+            <span class="inline-block px-3 py-1 rounded-full bg-white/15 text-xs font-semibold mb-2">Mock Test Completed</span>
+            <h2 id="res-exam-title" class="text-2xl sm:text-3xl font-extrabold">Result Summary</h2>
+            <p id="res-subtitle" class="text-indigo-100 text-sm mt-1"></p>
+          </div>
+          <div class="bg-white/15 backdrop-blur rounded-2xl px-6 py-4 text-center border border-white/20 shrink-0">
+            <div class="text-xs uppercase tracking-wider text-indigo-100 font-semibold">Final Score</div>
+            <div id="res-final-score" class="text-3xl sm:text-4xl font-extrabold mt-1">0</div>
+          </div>
+        </div>
+
+        <div class="p-6 sm:p-8">
+          <div class="grid grid-cols-2 md:grid-cols-5 gap-4 mb-6">
+            <div class="bg-slate-50 rounded-2xl p-4 text-center border border-slate-100"><div class="text-xs font-semibold text-slate-500">Accuracy</div><div id="res-accuracy" class="text-2xl font-extrabold text-indigo-600 mt-1">0%</div></div>
+            <div class="bg-emerald-50 rounded-2xl p-4 text-center border border-emerald-100"><div class="text-xs font-semibold text-emerald-700">Correct</div><div id="res-correct" class="text-2xl font-extrabold text-emerald-600 mt-1">0</div></div>
+            <div class="bg-rose-50 rounded-2xl p-4 text-center border border-rose-100"><div class="text-xs font-semibold text-rose-700">Incorrect</div><div id="res-incorrect" class="text-2xl font-extrabold text-rose-600 mt-1">0</div></div>
+            <div class="bg-slate-50 rounded-2xl p-4 text-center border border-slate-200"><div class="text-xs font-semibold text-slate-500">Unattempted</div><div id="res-skipped" class="text-2xl font-extrabold text-slate-700 mt-1">0</div></div>
+            <div class="bg-amber-50 rounded-2xl p-4 text-center border border-amber-100 col-span-2 md:col-span-1"><div class="text-xs font-semibold text-amber-700">Time Taken</div><div id="res-time" class="text-2xl font-extrabold text-amber-600 mt-1">00:00</div></div>
+          </div>
+
+          <div class="flex flex-wrap gap-3 pt-4 border-t border-slate-100">
+            <button onclick="retakeCurrentTest()" class="px-6 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm shadow transition">↻ Retake Test</button>
+            <button onclick="navigate('home')" class="px-6 py-2.5 rounded-xl bg-white border border-slate-300 hover:bg-slate-50 text-slate-700 font-semibold text-sm transition">Back to Exams</button>
+          </div>
+        </div>
+      </div>
+
+      <h3 class="text-xl font-bold text-slate-900 mb-4">Detailed Solutions & Explanations</h3>
+      <div id="solutions-list" class="space-y-4"></div>
+    </section>
+  </main>
+
+  <!-- AUTH MODAL (Login / Sign Up + Continue with Google) -->
+  <div id="auth-modal" onclick="if(event.target===this)closeAuthModal()"
+    class="fixed inset-0 z-[60] hidden items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full shadow-2xl p-6 fade-in space-y-5">
+      <div class="flex items-center justify-between gap-3">
+        <div>
+          <h3 id="auth-modal-title" class="text-xl font-extrabold text-slate-900">Student Login</h3>
+          <p class="text-xs text-slate-500 mt-0.5">Save your mock test history across devices.</p>
+        </div>
+        <button type="button" onclick="closeAuthModal()" class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold">Close</button>
+      </div>
+
+      <div class="grid grid-cols-2 gap-1.5 bg-slate-100 p-1 rounded-xl">
+        <button id="auth-tab-login" type="button" onclick="switchAuthMode('login')" class="py-2 rounded-lg text-xs font-bold bg-white text-indigo-600 shadow-sm">Login</button>
+        <button id="auth-tab-signup" type="button" onclick="switchAuthMode('signup')" class="py-2 rounded-lg text-xs font-bold text-slate-600">Sign Up</button>
+      </div>
+
+      <div class="space-y-2">
+        <div id="google-btn-container" class="flex justify-center min-h-[42px]"></div>
+        <button id="google-fallback-btn" type="button" onclick="handleGoogleFallbackClick()"
+          class="hidden w-full py-2.5 px-4 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 text-sm font-semibold flex items-center justify-center gap-2.5 transition">
+          <svg class="w-4 h-4" viewBox="0 0 24 24">
+            <path fill="#4285F4" d="M23.49 12.27c0-.79-.07-1.54-.19-2.27H12v4.51h6.47c-.29 1.5-1.14 2.77-2.4 3.62v3.01h3.88c2.27-2.09 3.54-5.17 3.54-8.87z"/>
+            <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.01c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.23v3.1C3.21 21.21 7.31 24 12 24z"/>
+            <path fill="#FBBC05" d="M5.28 14.28A7.2 7.2 0 014.9 12c0-.79.14-1.56.38-2.28V6.62H1.23A11.98 11.98 0 000 12c0 1.94.46 3.77 1.23 5.38l4.05-3.1z"/>
+            <path fill="#EA4335" d="M12 4.75c1.76 0 3.34.61 4.58 1.8l3.44-3.44C17.94 1.19 15.23 0 12 0 7.31 0 3.21 2.79 1.23 6.62l4.05 3.1c.95-2.85 3.6-4.97 6.72-4.97z"/>
+          </svg>
+          Continue with Google
+        </button>
+      </div>
+
+      <div class="relative flex items-center">
+        <div class="flex-1 border-t border-slate-200"></div>
+        <span class="px-3 text-[11px] font-semibold uppercase tracking-wider text-slate-400">or with email</span>
+        <div class="flex-1 border-t border-slate-200"></div>
+      </div>
+
+      <form id="auth-form" onsubmit="submitAuthForm(event)" class="space-y-3.5">
+        <div id="auth-name-wrap" class="hidden">
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Full Name</label>
+          <input id="auth-name" type="text" placeholder="e.g. Shreyansh Yadav"
+            class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:border-indigo-500 outline-none">
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Email</label>
+          <input id="auth-email" type="email" required placeholder="student@example.com"
+            class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:border-indigo-500 outline-none">
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Password</label>
+          <input id="auth-password" type="password" required minlength="6" placeholder="Minimum 6 characters"
+            class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:border-indigo-500 outline-none">
+        </div>
+        <div id="auth-error" class="hidden text-xs font-semibold text-rose-600 bg-rose-50 border border-rose-200 rounded-xl px-3.5 py-2"></div>
+        <button id="auth-submit-btn" type="submit" class="w-full py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-bold shadow transition">Login</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- SET PICKER MODAL (Sets 1 - 15) -->
+  <div id="set-picker-modal" onclick="if(event.target===this)closeSetPicker()" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4">
+    <div class="bg-white rounded-2xl max-w-3xl w-full shadow-2xl p-6 fade-in space-y-5">
+      <div class="flex items-start justify-between gap-4">
+        <div>
+          <h3 id="set-picker-title" class="text-xl font-extrabold text-slate-900">Choose Set (1–15)</h3>
+          <p id="set-picker-meta" class="text-xs text-slate-500 mt-1">Loading sets...</p>
+        </div>
+        <button type="button" onclick="closeSetPicker()" class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold">Close</button>
+      </div>
+      <div id="set-picker-grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-3 max-h-[60vh] overflow-y-auto pr-1"></div>
+      <div id="set-picker-msg" class="hidden text-sm font-semibold text-rose-600 bg-rose-50 border border-rose-200 rounded-xl px-4 py-2.5"></div>
+    </div>
+  </div>
+
+  <!-- SUBMIT CONFIRM MODAL -->
+  <div id="submit-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full shadow-2xl p-6 fade-in">
+      <h3 class="text-lg font-bold text-slate-900">Submit Mock Test?</h3>
+      <p class="text-sm text-slate-500 mt-1 mb-4">Are you sure you want to submit your test?</p>
+      <div class="grid grid-cols-3 gap-2 text-center text-xs mb-6">
+        <div class="bg-emerald-50 text-emerald-700 p-3 rounded-xl font-semibold"><div id="sub-cnt-ans" class="text-lg font-extrabold">0</div> Answered</div>
+        <div class="bg-purple-50 text-purple-700 p-3 rounded-xl font-semibold"><div id="sub-cnt-mark" class="text-lg font-extrabold">0</div> Marked</div>
+        <div class="bg-rose-50 text-rose-700 p-3 rounded-xl font-semibold"><div id="sub-cnt-un" class="text-lg font-extrabold">0</div> Unanswered</div>
+      </div>
+      <div class="flex justify-end gap-3">
+        <button onclick="closeSubmitModal()" class="px-4 py-2 rounded-xl border border-slate-300 text-slate-700 text-sm font-semibold hover:bg-slate-50">Resume Test</button>
+        <button onclick="finishTest()" class="px-5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-bold shadow">Yes, Submit</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- CHART ZOOM MODAL -->
+  <div id="chart-modal" onclick="if(event.target===this)closeChartModal()" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/80 backdrop-blur-sm p-4">
+    <div class="bg-white rounded-2xl max-w-4xl w-full shadow-2xl p-4 sm:p-6 fade-in space-y-3">
+      <div class="flex items-center justify-between gap-3">
+        <div id="chart-modal-caption" class="text-sm font-bold text-slate-900">Chart / Diagram</div>
+        <button type="button" onclick="closeChartModal()" class="px-3 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold">Close</button>
+      </div>
+      <div class="max-h-[75vh] overflow-auto flex justify-center bg-slate-50 rounded-xl p-3 border">
+        <img id="chart-modal-img" src="" alt="Zoomed chart" class="max-w-full h-auto rounded-lg">
+      </div>
+    </div>
+  </div>
+
+  <footer id="main-footer" class="bg-white border-t border-slate-200 mt-auto py-6 text-center text-xs text-slate-500">
+    <div class="max-w-7xl mx-auto px-4">© 2026 <strong class="text-slate-700">SarkariMock Pro</strong> — Built for SSC, UPSSSC, Railway, GATE, UPESSC & CUET PG aspirants.</div>
+  </footer>
+
+  <script>
+    const BOARD_UI = {
+      SSC:     { name: 'SSC',           fullName: 'Staff Selection Commission',            badge: 'Central Govt • Hindi',     color: 'from-indigo-600 to-blue-600' },
+      UPSSSC:  { name: 'UPSSSC',        fullName: 'UP Subordinate Services Selection',     badge: 'UP State Govt • Hindi',    color: 'from-emerald-600 to-teal-600' },
+      RAILWAY: { name: 'Railway (RRB)', fullName: 'Railway Recruitment Board',           badge: 'Indian Railways • Hindi',  color: 'from-orange-500 to-rose-500' },
+      UPESSC:  { name: 'UPESSC',        fullName: 'UP Education Service Selection',        badge: 'Teaching Exams • Hindi',   color: 'from-cyan-600 to-blue-700' },
+      GATE:    { name: 'GATE',          fullName: 'Graduate Aptitude Test in Engineering', badge: 'Engineering • English',    color: 'from-purple-600 to-indigo-700' },
+      CUET_PG: { name: 'CUET PG',       fullName: 'Common University Entrance Test (PG)',  badge: 'NTA PG • English',         color: 'from-pink-600 to-rose-600' }
+    };
+
+    const DEFAULT_GOOGLE_CLIENT_ID = '230304156512-7l9m4a0jtkbpge0ilp2g5dumaeote5av.apps.googleusercontent.com';
+    const STORAGE_KEY = 'sarkariMockPro_history_v1';
+    const AUTH_KEY = 'sarkariMockPro_auth_v1';
+    let authMode = 'login';
+    let authSession = null;
+    let googleAuthConfig = { googleEnabled: true, googleClientId: DEFAULT_GOOGLE_CLIENT_ID };
+    let googleBtnRendered = false;
+    let meta = {};
+    let allQuestions = [];
+    let currentCategoryId = null;
+    let selectedTestConfig = null;
+    let pendingAuthAction = null;
+    let testState = {
+      questions: [],
+      chartRanges: [],
+      currentIndex: 0,
+      responses: [],
+      status: [],
+      totalSec: 0,
+      timeLeftSec: 0,
+      timerInterval: null
+    };
+
+    function isLoggedIn() {
+      return Boolean(authSession?.token && authSession?.user);
+    }
+
+    function requireLogin(action, message = 'Mock test dene ya progress dekhne ke liye login karein.') {
+      if (isLoggedIn()) return true;
+      closeSetPicker();
+      pendingAuthAction = action;
+      openAuthModal('login');
+      const errEl = document.getElementById('auth-error');
+      if (errEl) {
+        errEl.textContent = message;
+        errEl.classList.remove('hidden');
+      }
+      return false;
+    }
+
+    function runPendingAuthAction() {
+      const action = pendingAuthAction;
+      pendingAuthAction = null;
+      if (!action || !isLoggedIn()) return;
+      if (action.type === 'progress') {
+        navigate('progress');
+      } else if (action.type === 'test') {
+        launchTest(action.exam, action.subExam, action.setNo || 1);
+      }
+    }
+
+    function getStoredAuth() {
+      try {
+        const raw = localStorage.getItem(AUTH_KEY);
+        return raw ? JSON.parse(raw) : null;
+      } catch {
+        return null;
+      }
+    }
+
+    function setAuthSession(session) {
+      authSession = session;
+      if (session?.token) localStorage.setItem(AUTH_KEY, JSON.stringify(session));
+      else localStorage.removeItem(AUTH_KEY);
+      renderAuthUI();
+    }
+
+    function renderAuthUI() {
+      const guestEl = document.getElementById('auth-guest-actions');
+      const userEl = document.getElementById('auth-user-actions');
+      const nameEl = document.getElementById('auth-user-name');
+      if (authSession?.user) {
+        guestEl.classList.add('hidden');
+        userEl.classList.remove('hidden');
+        userEl.classList.add('flex');
+        nameEl.textContent = authSession.user.name || authSession.user.email;
+      } else {
+        guestEl.classList.remove('hidden');
+        userEl.classList.add('hidden');
+        userEl.classList.remove('flex');
+      }
+    }
+
+    async function verifyStoredSession() {
+      const stored = getStoredAuth();
+      if (!stored?.token) return renderAuthUI();
+      try {
+        const res = await fetch('/api/auth/me', {
+          headers: { Authorization: `Bearer ${stored.token}` },
+          credentials: 'include',
+          cache: 'no-store'
+        });
+        if (!res.ok) return setAuthSession(null);
+        const data = await res.json();
+        setAuthSession({ token: stored.token, user: data.user });
+      } catch {
+        authSession = stored;
+        renderAuthUI();
+      }
+    }
+
+    async function initGoogleAuth() {
+      try {
+        const res = await fetch('/api/auth/config', { credentials: 'include', cache: 'no-store' });
+        if (res.ok) {
+          const data = await res.json();
+          googleAuthConfig = {
+            googleEnabled: data.googleEnabled ?? true,
+            googleClientId: data.googleClientId || DEFAULT_GOOGLE_CLIENT_ID
+          };
+        }
+      } catch {}
+
+      const container = document.getElementById('google-btn-container');
+      const fallback = document.getElementById('google-fallback-btn');
+      const clientId = googleAuthConfig.googleClientId || DEFAULT_GOOGLE_CLIENT_ID;
+
+      if (!googleAuthConfig.googleEnabled || !clientId || !window.google?.accounts?.id) {
+        container.classList.add('hidden');
+        fallback.classList.remove('hidden');
+        return;
+      }
+
+      container.classList.remove('hidden');
+      fallback.classList.add('hidden');
+
+      if (!googleBtnRendered) {
+        container.innerHTML = '';
+        window.google.accounts.id.initialize({
+          client_id: clientId,
+          callback: handleGoogleCredentialResponse,
+          use_fedcm_for_prompt: false
+        });
+        window.google.accounts.id.renderButton(container, {
+          theme: 'outline',
+          size: 'large',
+          text: 'continue_with',
+          width: 340
+        });
+        googleBtnRendered = true;
+      }
+    }
+
+    function handleGoogleFallbackClick() {
+      const errEl = document.getElementById('auth-error');
+      errEl.textContent = 'Google Sign-In script load nahi hua ya origin allow nahi hai. Network check karein.';
+      errEl.classList.remove('hidden');
+    }
+
+    async function handleGoogleCredentialResponse(response) {
+      const errEl = document.getElementById('auth-error');
+      errEl.classList.add('hidden');
+      try {
+        if (!response?.credential) {
+          throw new Error('Google credential token nahi mila.');
+        }
+        const res = await fetch('/api/auth/google', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          credentials: 'include',
+          body: JSON.stringify({ credential: response.credential })
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || 'Google login failed');
+
+        setAuthSession(data);
+        closeAuthModal();
+        await loadPortalData().catch(() => {});
+
+        if (pendingAuthAction) {
+          runPendingAuthAction();
+        } else if (!document.getElementById('view-progress').classList.contains('hidden')) {
+          renderProgressView();
+        } else {
+          navigate('home');
+        }
+      } catch (err) {
+        errEl.textContent = err.message;
+        errEl.classList.remove('hidden');
+      }
+    }
+
+    function openAuthModal(mode = 'login') {
+      closeSetPicker();
+      switchAuthMode(mode);
+      document.getElementById('auth-error').classList.add('hidden');
+      const m = document.getElementById('auth-modal');
+      m.classList.remove('hidden');
+      m.classList.add('flex');
+      initGoogleAuth();
+    }
+
+    function closeAuthModal() {
+      pendingAuthAction = null;
+      const m = document.getElementById('auth-modal');
+      m.classList.add('hidden');
+      m.classList.remove('flex');
+    }
+
+    function switchAuthMode(mode) {
+      authMode = mode;
+      const isSignup = mode === 'signup';
+      document.getElementById('auth-modal-title').textContent = isSignup ? 'Create Student Account' : 'Student Login';
+      document.getElementById('auth-submit-btn').textContent = isSignup ? 'Create Account' : 'Login';
+      document.getElementById('auth-name-wrap').classList.toggle('hidden', !isSignup);
+      document.getElementById('auth-tab-login').className = !isSignup
+        ? 'py-2 rounded-lg text-xs font-bold bg-white text-indigo-600 shadow-sm'
+        : 'py-2 rounded-lg text-xs font-bold text-slate-600';
+      document.getElementById('auth-tab-signup').className = isSignup
+        ? 'py-2 rounded-lg text-xs font-bold bg-white text-indigo-600 shadow-sm'
+        : 'py-2 rounded-lg text-xs font-bold text-slate-600';
+    }
+
+    async function submitAuthForm(e) {
+      e.preventDefault();
+      const errEl = document.getElementById('auth-error');
+      errEl.classList.add('hidden');
+
+      const name = document.getElementById('auth-name').value.trim();
+      const email = document.getElementById('auth-email').value.trim();
+      const password = document.getElementById('auth-password').value;
+      const endpoint = authMode === 'signup' ? '/api/auth/signup' : '/api/auth/login';
+      const payload = authMode === 'signup' ? { name, email, password } : { email, password };
+
+      try {
+        const res = await fetch(endpoint, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          credentials: 'include',
+          body: JSON.stringify(payload)
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || 'Authentication failed');
+        setAuthSession(data);
+        closeAuthModal();
+        document.getElementById('auth-form').reset();
+        await loadPortalData().catch(() => {});
+        runPendingAuthAction();
+        if (!document.getElementById('view-progress').classList.contains('hidden')) {
+          renderProgressView();
+        }
+      } catch (err) {
+        errEl.textContent = err.message;
+        errEl.classList.remove('hidden');
+      }
+    }
+
+    function logoutUser() {
+      pendingAuthAction = null;
+      setAuthSession(null);
+      if (!document.getElementById('view-progress').classList.contains('hidden') || !document.getElementById('view-cbt').classList.contains('hidden')) {
+        navigate('home');
+      }
+    }
+
+    async function loadPortalData() {
+      const [metaRes, qRes] = await Promise.all([
+        fetch('/api/meta', { cache: 'no-store' }),
+        fetch('/api/questions', { cache: 'no-store' })
+      ]);
+      meta = await metaRes.json();
+      allQuestions = await qRes.json();
+
+      const totalSub = Object.values(meta).reduce((a, b) => a + b.subExams.length, 0);
+      document.getElementById('hero-subexams-count').textContent = totalSub;
+      document.getElementById('hero-questions-count').textContent = allQuestions.length;
+
+      renderCategories(document.getElementById('search-input')?.value || '');
+      updateHeroStats();
+    }
+
+    window.addEventListener('DOMContentLoaded', async () => {
+      await verifyStoredSession();
+      await loadPortalData();
+      navigate('home');
+    });
+
+    window.addEventListener('pageshow', (e) => {
+      if (e.persisted) loadPortalData();
+    });
+
+    function getHistory() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        return raw ? JSON.parse(raw) : [];
+      } catch {
+        return [];
+      }
+    }
+
+    function saveHistoryItem(item) {
+      const list = getHistory();
+      list.unshift(item);
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(list.slice(0, 100)));
+    }
+
+    function clearHistoryPrompt() {
+      if (!confirm('Clear saved mock test history from this browser?')) return;
+      localStorage.removeItem(STORAGE_KEY);
+      renderProgressView();
+      updateHeroStats();
+    }
+
+    function updateHeroStats() {
+      const list = getHistory();
+      const el = document.getElementById('hero-attempted-count');
+      if (el) el.textContent = list.length;
+    }
+
+    function navigate(viewName) {
+      if (viewName === 'progress' && !requireLogin({ type: 'progress' }, 'Apna progress dekhne ke liye pehle login karein.')) {
+        return;
+      }
+
+      ['home', 'exams', 'progress', 'cbt', 'result'].forEach(v => {
+        document.getElementById(`view-${v}`).classList.toggle('hidden', v !== viewName);
+      });
+      const isCBT = viewName === 'cbt';
+      document.getElementById('main-navbar').classList.toggle('hidden', isCBT);
+      document.getElementById('main-footer').classList.toggle('hidden', isCBT);
+
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        const active = btn.dataset.nav === viewName;
+        btn.className = active
+          ? 'nav-btn px-3 py-2 rounded-lg text-sm font-semibold text-indigo-600 bg-indigo-50 transition'
+          : 'nav-btn px-3 py-2 rounded-lg text-sm font-semibold text-slate-600 hover:bg-slate-100 transition';
+      });
+
+      if (viewName === 'exams') renderSubExams(currentCategoryId);
+      if (viewName === 'progress') renderProgressView();
+      if (viewName === 'home') updateHeroStats();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function renderCategories(filterText = '') {
+      const grid = document.getElementById('category-grid');
+      const statusEl = document.getElementById('search-status');
+      const q = filterText.trim().toLowerCase();
+      const keys = Object.keys(meta).filter(k => {
+        if (!q) return true;
+        const ui = BOARD_UI[k] || { name: k, fullName: k };
+        return k.toLowerCase().includes(q) || ui.name.toLowerCase().includes(q) || ui.fullName.toLowerCase().includes(q) ||
+          meta[k].subExams.some(s => s.toLowerCase().includes(q));
+      });
+
+      statusEl.classList.toggle('hidden', !q);
+      if (q) statusEl.textContent = `Showing ${keys.length} board(s) for "${filterText}"`;
+
+      grid.innerHTML = keys.map(k => {
+        const cfg = meta[k];
+        const ui = BOARD_UI[k] || { name: k, fullName: k, badge: cfg.language, color: 'from-indigo-600 to-blue-600' };
+        const qCount = allQuestions.filter(item => item.exam === k).length;
+        const setSize = cfg.setSize || 100;
+        return `
+          <button onclick="openCategory('${k}')"
+            class="text-left group bg-white rounded-2xl border border-slate-200 hover:border-indigo-300 shadow-sm hover:shadow-lg transition-all duration-200 p-6 flex flex-col justify-between">
+            <div>
+              <div class="flex items-start justify-between gap-3 mb-4">
+                <div class="w-12 h-12 rounded-xl bg-gradient-to-br ${ui.color} text-white flex items-center justify-center font-extrabold text-sm shadow-md group-hover:scale-105 transition">${ui.name.slice(0, 3)}</div>
+                <span class="px-2.5 py-1 rounded-full bg-slate-100 text-slate-600 text-xs font-semibold">${ui.badge} • ${setSize}/Set</span>
+              </div>
+              <h3 class="text-xl font-bold text-slate-900 group-hover:text-indigo-600 transition">${ui.name}</h3>
+              <p class="text-xs text-slate-500 mt-1">${ui.fullName}</p>
+              <div class="flex flex-wrap gap-1.5 mt-4">
+                ${cfg.subExams.slice(0, 4).map(se => `<span class="px-2 py-0.5 rounded-md bg-slate-50 border border-slate-200 text-[11px] font-medium text-slate-600">${se}</span>`).join('')}
+              </div>
+            </div>
+            <div class="mt-5 pt-4 border-t border-slate-100 flex items-center justify-between text-sm font-semibold">
+              <span class="text-slate-500">${cfg.subExams.length} Sub-Exams • 15 Sets (${qCount} Qs)</span>
+              <span class="text-indigo-600 group-hover:translate-x-1 transition">Explore →</span>
+            </div>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function handleSearch(val) { renderCategories(val); }
+    function openCategory(catId) { currentCategoryId = catId; navigate('exams'); }
+
+    function renderSubExams(catId = null) {
+      const pillsEl = document.getElementById('category-filter-pills');
+      const grid = document.getElementById('subexams-grid');
+      const keys = Object.keys(meta);
+
+      pillsEl.innerHTML = [
+        `<button onclick="currentCategoryId=null;renderSubExams(null)" class="px-3 py-1.5 rounded-full text-xs font-semibold ${!catId ? 'bg-indigo-600 text-white' : 'bg-white border border-slate-200 text-slate-600'}">All</button>`,
+        ...keys.map(k => `<button onclick="currentCategoryId='${k}';renderSubExams('${k}')" class="px-3 py-1.5 rounded-full text-xs font-semibold ${catId === k ? 'bg-indigo-600 text-white' : 'bg-white border border-slate-200 text-slate-600'}">${BOARD_UI[k]?.name || k}</button>`)
+      ].join('');
+
+      const targetKeys = catId ? [catId] : keys;
+      document.getElementById('subexams-title').textContent = catId ? `${BOARD_UI[catId]?.name || catId} Sub-Exams` : 'All Government Sub-Exams';
+
+      const cards = [];
+      targetKeys.forEach(k => {
+        const cfg = meta[k];
+        const setSize = cfg.setSize || 100;
+        cfg.subExams.forEach(sub => {
+          const count = allQuestions.filter(q => q.exam === k && q.subExam === sub).length;
+          const safeSub = encodeURIComponent(sub);
+          cards.push(`
+            <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 flex flex-col justify-between">
+              <div>
+                <div class="flex items-center justify-between gap-2 mb-3">
+                  <span class="px-2.5 py-0.5 rounded-full bg-indigo-50 text-indigo-700 text-xs font-semibold">${BOARD_UI[k]?.name || k}</span>
+                  <span class="text-xs font-semibold text-slate-500">${cfg.language === 'hi' ? 'Hindi (हिन्दी)' : 'English'} • ${setSize}/Set</span>
+                </div>
+                <h3 class="text-lg font-bold text-slate-900">${sub}</h3>
+                <p class="text-xs text-slate-500 mt-1 mb-4">15 Sets • ${count} questions available in bank</p>
+              </div>
+              <button onclick="openSetPicker('${k}', decodeURIComponent('${safeSub}'))"
+                class="w-full py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-bold shadow-sm transition">
+                Start Mock Test (Sets 1–15)
+              </button>
+            </div>
+          `);
+        });
+      });
+      grid.innerHTML = cards.join('');
+    }
+
+    function closeSetPicker() {
+      const m = document.getElementById('set-picker-modal');
+      m.classList.add('hidden');
+      m.classList.remove('flex');
+      const msgEl = document.getElementById('set-picker-msg');
+      msgEl.textContent = '';
+      msgEl.classList.add('hidden');
+    }
+
+    async function openSetPicker(exam, subExam) {
+      const m = document.getElementById('set-picker-modal');
+      const titleEl = document.getElementById('set-picker-title');
+      const metaEl = document.getElementById('set-picker-meta');
+      const gridEl = document.getElementById('set-picker-grid');
+      const msgEl = document.getElementById('set-picker-msg');
+
+      titleEl.textContent = `${BOARD_UI[exam]?.name || exam} — ${subExam}`;
+      metaEl.textContent = 'Loading Set 1 to Set 15 summary...';
+      gridEl.innerHTML = '';
+      msgEl.classList.add('hidden');
+      m.classList.remove('hidden');
+      m.classList.add('flex');
+
+      try {
+        const res = await fetch(
+          `/api/sets-summary?exam=${encodeURIComponent(exam)}&subExam=${encodeURIComponent(subExam)}`,
+          { cache: 'no-store' }
+        );
+        const summary = await res.json();
+        if (!res.ok || !Array.isArray(summary.sets)) {
+          throw new Error(summary.error || 'Sets summary load nahi ho paya.');
+        }
+
+        const durationMin = Number(summary.durationMin) || Number(meta[exam]?.durationMin) || 60;
+        selectedTestConfig = {
+          ...(selectedTestConfig || {}),
+          exam,
+          subExam,
+          durationMin
+        };
+
+        metaEl.textContent = `Target: ${summary.setSize} Qs / Set • Duration: ${durationMin} min • Bank Total: ${summary.totalQuestions} Qs`;
+        gridEl.innerHTML = summary.sets.map(s => `
+          <button type="button" onclick="launchTest('${exam}', '${subExam.replace(/'/g, "\\'")}', ${s.setNo})"
+            class="p-3.5 rounded-xl border text-left transition ${
+              s.count > 0
+                ? 'border-indigo-200 bg-indigo-50/40 hover:border-indigo-600 hover:bg-indigo-50'
+                : 'border-slate-200 bg-white hover:border-slate-400'
+            }">
+            <div class="flex items-center justify-between gap-1">
+              <span class="font-extrabold text-slate-900 text-sm">Set ${s.setNo}</span>
+              <span class="text-[11px] px-2 py-0.5 rounded-full font-bold ${
+                s.isFull
+                  ? 'bg-emerald-100 text-emerald-700'
+                  : s.count > 0
+                    ? 'bg-indigo-100 text-indigo-700'
+                    : 'bg-slate-100 text-slate-600'
+              }">${s.count}/${s.targetSize}</span>
+            </div>
+            <div class="text-[11px] text-slate-500 mt-1.5">${s.count > 0 ? 'Click to start' : 'Empty (0 Qs)'}</div>
+          </button>
+        `).join('');
+      } catch (err) {
+        msgEl.textContent = err.message || 'Could not load sets.';
+        msgEl.classList.remove('hidden');
+      }
+    }
+
+    async function launchTest(exam, subExam, setNo = 1) {
+      if (!requireLogin({ type: 'test', exam, subExam, setNo }, 'Exam start karne ke liye pehle login karein.')) {
+        return;
+      }
+
+      const [qRes, rRes] = await Promise.all([
+        fetch(`/api/questions?exam=${encodeURIComponent(exam)}&subExam=${encodeURIComponent(subExam)}&set=${setNo}`, { cache: 'no-store' }),
+        fetch(`/api/chart-ranges?exam=${encodeURIComponent(exam)}&subExam=${encodeURIComponent(subExam)}&set=${setNo}`, { cache: 'no-store' })
+      ]);
+      const questions = await qRes.json();
+      const chartRanges = rRes.ok ? await rRes.json() : [];
+
+      if (!Array.isArray(questions) || !questions.length) {
+        const msgEl = document.getElementById('set-picker-msg');
+        const modalVisible = !document.getElementById('set-picker-modal').classList.contains('hidden');
+        if (modalVisible && msgEl) {
+          msgEl.textContent = `Set ${setNo} mein abhi questions nahi hain. Admin Panel mein Set ${setNo} select karke upload karein.`;
+          msgEl.classList.remove('hidden');
+        } else {
+          alert(`Set ${setNo} mein abhi questions nahi hain. Admin Panel se upload karein.`);
+        }
+        return;
+      }
+
+      closeSetPicker();
+      const cfg = meta[exam] || {};
+      const summaryDurationMin = Number(
+        selectedTestConfig?.exam === exam && selectedTestConfig?.subExam === subExam
+          ? selectedTestConfig?.durationMin
+          : 0
+      );
+      const durationMin = summaryDurationMin || Number(cfg.durationMin) || 60;
+      const totalSec = durationMin * 60;
+      selectedTestConfig = { exam, subExam, setNo, lang: cfg.language || 'en', durationMin };
+
+      clearInterval(testState.timerInterval);
+
+      testState = {
+        questions,
+        chartRanges: Array.isArray(chartRanges) ? chartRanges : [],
+        currentIndex: 0,
+        responses: new Array(questions.length).fill(null),
+        status: questions.map((_, i) => i === 0 ? 'not_answered' : 'not_visited'),
+        totalSec,
+        timeLeftSec: totalSec,
+        timerInterval: null
+      };
+
+      document.getElementById('cbt-exam-title').textContent = `${BOARD_UI[exam]?.name || exam} — ${subExam} (Set ${setNo})`;
+      document.getElementById('cbt-exam-scheme').textContent = `Set ${setNo} • Duration: ${durationMin} min • Language: ${cfg.language === 'hi' ? 'Hindi (हिन्दी)' : 'English'}`;
+      document.getElementById('cbt-question-area').setAttribute('lang', cfg.language || 'en');
+
+      navigate('cbt');
+      renderQuestion();
+      renderPalette();
+      startTimer();
+    }
+
+    function retakeCurrentTest() {
+      if (!selectedTestConfig) return navigate('home');
+      launchTest(selectedTestConfig.exam, selectedTestConfig.subExam, selectedTestConfig.setNo || 1);
+    }
+
+    function startTimer() {
+      if (testState.timerInterval) {
+        clearInterval(testState.timerInterval);
+      }
+
+      const timerEl = document.getElementById('cbt-timer');
+      if (!timerEl) return;
+
+      const tick = () => {
+        const safeSec = Math.max(0, testState.timeLeftSec);
+        const h = Math.floor(safeSec / 3600);
+        const m = String(Math.floor((safeSec % 3600) / 60)).padStart(2, '0');
+        const s = String(safeSec % 60).padStart(2, '0');
+
+        timerEl.textContent = h > 0
+          ? `${String(h).padStart(2, '0')}:${m}:${s}`
+          : `${m}:${s}`;
+
+        if (testState.timeLeftSec <= 0) {
+          clearInterval(testState.timerInterval);
+          testState.timerInterval = null;
+          finishTest();
+          return;
+        }
+
+        testState.timeLeftSec -= 1;
+      };
+
+      tick();
+      testState.timerInterval = setInterval(tick, 1000);
+    }
+
+    function getChartForQuestion(idx) {
+      const q = testState.questions[idx];
+      const qNum = idx + 1;
+      const matched = (testState.chartRanges || []).find(r => qNum >= Number(r.fromQ) && qNum <= Number(r.toQ));
+      if (q?.imageUrl) {
+        return { imageUrl: q.imageUrl, badge: `Q${qNum} Diagram`, caption: q.chartCaption || '' };
+      }
+      if (matched?.imageUrl) {
+        return {
+          imageUrl: matched.imageUrl,
+          badge: `Range Q${matched.fromQ}–Q${matched.toQ}`,
+          caption: matched.caption || ''
+        };
+      }
+      return null;
+    }
+
+    function renderQuestion() {
+      const idx = testState.currentIndex;
+      const q = testState.questions[idx];
+      const letters = ['A', 'B', 'C', 'D'];
+
+      document.getElementById('q-number-badge').textContent = `Question ${idx + 1} of ${testState.questions.length}`;
+      document.getElementById('q-lang-tag').textContent = (q.language || selectedTestConfig?.lang) === 'hi' ? 'Hindi' : 'English';
+      document.getElementById('q-pos-badge').textContent = `+${q.marks ?? 1}`;
+      document.getElementById('q-neg-badge').textContent = `-${q.negativeMarks ?? 0.25}`;
+
+      const chart = getChartForQuestion(idx);
+      const chartWrap = document.getElementById('q-chart-wrap');
+      const chartImg = document.getElementById('q-chart-img');
+      const chartBadge = document.getElementById('q-chart-range-badge');
+      const chartCaption = document.getElementById('q-chart-caption');
+
+      if (chart?.imageUrl) {
+        chartImg.src = chart.imageUrl;
+        chartBadge.textContent = chart.badge;
+        chartCaption.textContent = chart.caption;
+        chartCaption.classList.toggle('hidden', !chart.caption);
+        chartWrap.classList.remove('hidden');
+      } else {
+        chartImg.removeAttribute('src');
+        chartWrap.classList.add('hidden');
+      }
+
+      document.getElementById('q-text').textContent = q.question;
+      const selected = testState.responses[idx];
+      document.getElementById('q-options').innerHTML = (q.options || []).map((opt, oIdx) => `
+        <label class="option-card block cursor-pointer">
+          <input type="radio" name="cbt-opt" value="${oIdx}" ${selected === oIdx ? 'checked' : ''} onchange="selectOption(${oIdx})" class="sr-only">
+          <div class="flex items-center gap-3.5 p-4 rounded-xl border border-slate-200 hover:border-indigo-300 transition">
+            <span class="option-badge w-8 h-8 rounded-lg border border-slate-300 flex items-center justify-center font-bold text-xs text-slate-600 shrink-0">${letters[oIdx]}</span>
+            <span class="text-sm sm:text-base font-medium text-slate-800">${opt}</span>
+          </div>
+        </label>
+      `).join('');
+
+      document.getElementById('btn-prev').disabled = idx === 0;
+      document.getElementById('btn-save-next').textContent = idx === testState.questions.length - 1 ? 'Save' : 'Save & Next →';
+    }
+
+    function selectOption(oIdx) {
+      testState.responses[testState.currentIndex] = oIdx;
+      if (testState.status[testState.currentIndex] === 'not_visited') {
+        testState.status[testState.currentIndex] = 'not_answered';
+      }
+      renderPalette();
+    }
+
+    function goToQuestion(idx) {
+      testState.currentIndex = idx;
+      if (testState.status[idx] === 'not_visited') testState.status[idx] = 'not_answered';
+      renderQuestion();
+      renderPalette();
+    }
+
+    function prevQuestion() {
+      if (testState.currentIndex > 0) goToQuestion(testState.currentIndex - 1);
+    }
+
+    function clearResponse() {
+      const idx = testState.currentIndex;
+      testState.responses[idx] = null;
+      testState.status[idx] = 'not_answered';
+      renderQuestion();
+      renderPalette();
+    }
+
+    function saveAndNext() {
+      const idx = testState.currentIndex;
+      testState.status[idx] = testState.responses[idx] !== null ? 'answered' : 'not_answered';
+      if (idx < testState.questions.length - 1) goToQuestion(idx + 1);
+      else renderPalette();
+    }
+
+    function markForReviewAndNext() {
+      const idx = testState.currentIndex;
+      testState.status[idx] = testState.responses[idx] !== null ? 'answered_marked' : 'marked';
+      if (idx < testState.questions.length - 1) goToQuestion(idx + 1);
+      else renderPalette();
+    }
+
+    function renderPalette() {
+      let ans = 0, notAns = 0, marked = 0, unvisited = 0;
+      const html = testState.status.map((st, idx) => {
+        const hasAns = testState.responses[idx] !== null;
+        let cls = 'bg-slate-200 text-slate-700';
+        if (st === 'answered' || (st === 'not_answered' && hasAns)) {
+          cls = 'bg-emerald-500 text-white'; ans++;
+        } else if (st === 'answered_marked') {
+          cls = 'bg-purple-600 text-white ring-2 ring-emerald-300'; marked++; ans++;
+        } else if (st === 'marked') {
+          cls = 'bg-purple-600 text-white'; marked++;
+        } else if (st === 'not_answered') {
+          cls = 'bg-rose-500 text-white'; notAns++;
+        } else {
+          unvisited++;
+        }
+        const activeRing = idx === testState.currentIndex ? 'ring-2 ring-offset-1 ring-indigo-600' : '';
+        return `<button onclick="goToQuestion(${idx})" class="h-8 rounded-lg font-bold text-xs ${cls} ${activeRing}">${idx + 1}</button>`;
+      }).join('');
+
+      document.getElementById('palette-grid').innerHTML = html;
+      document.getElementById('cnt-answered').textContent = ans;
+      document.getElementById('cnt-not-answered').textContent = notAns;
+      document.getElementById('cnt-marked').textContent = marked;
+      document.getElementById('cnt-not-visited').textContent = unvisited;
+    }
+
+    function openSubmitModal() {
+      const ans = testState.responses.filter(r => r !== null).length;
+      const marked = testState.status.filter(s => s === 'marked' || s === 'answered_marked').length;
+      document.getElementById('sub-cnt-ans').textContent = ans;
+      document.getElementById('sub-cnt-mark').textContent = marked;
+      document.getElementById('sub-cnt-un').textContent = testState.questions.length - ans;
+      const m = document.getElementById('submit-modal');
+      m.classList.remove('hidden');
+      m.classList.add('flex');
+    }
+
+    function closeSubmitModal() {
+      const m = document.getElementById('submit-modal');
+      m.classList.add('hidden');
+      m.classList.remove('flex');
+    }
+
+    function openChartModal(src, caption) {
+      if (!src) return;
+      document.getElementById('chart-modal-img').src = src;
+      document.getElementById('chart-modal-caption').textContent = caption || 'Chart / Diagram';
+      const m = document.getElementById('chart-modal');
+      m.classList.remove('hidden');
+      m.classList.add('flex');
+    }
+
+    function closeChartModal() {
+      const m = document.getElementById('chart-modal');
+      m.classList.add('hidden');
+      m.classList.remove('flex');
+    }
+
+    async function finishTest() {
+      closeSubmitModal();
+      clearInterval(testState.timerInterval);
+      testState.timerInterval = null;
+
+      let score = 0, correct = 0, incorrect = 0, skipped = 0;
+      const letters = ['A', 'B', 'C', 'D'];
+
+      const solHtml = testState.questions.map((q, i) => {
+        const resp = testState.responses[i];
+        const pos = Number(q.marks ?? 1);
+        const neg = Number(q.negativeMarks ?? 0.25);
+        let badge = '<span class="px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-600 text-xs font-bold">Unattempted</span>';
+        if (resp === null) skipped++;
+        else if (resp === q.correctIndex) {
+          correct++; score += pos;
+          badge = `<span class="px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-700 text-xs font-bold">Correct (+${pos})</span>`;
+        } else {
+          incorrect++; score -= neg;
+          badge = `<span class="px-2.5 py-0.5 rounded-full bg-rose-100 text-rose-700 text-xs font-bold">Incorrect (-${neg})</span>`;
+        }
+
+        const chart = getChartForQuestion(i);
+        const chartBlock = chart?.imageUrl
+          ? `<img src="${chart.imageUrl}" alt="Chart Q${i + 1}" class="max-h-56 w-auto rounded-lg border mb-3 bg-white p-1.5">`
+          : '';
+
+        return `
+          <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm" lang="${q.language || selectedTestConfig?.lang || 'en'}">
+            <div class="flex items-center justify-between gap-2 mb-2">
+              <span class="font-bold text-slate-900">Q${i + 1}. ${q.question}</span>
+              ${badge}
+            </div>
+            ${chartBlock}
+            <div class="text-sm text-slate-600 mb-1">Your Answer: <strong>${resp !== null ? `${letters[resp]}. ${q.options[resp]}` : 'Not Answered'}</strong></div>
+            <div class="text-sm text-emerald-700 mb-2">Correct Answer: <strong>${letters[q.correctIndex]}. ${q.options[q.correctIndex]}</strong></div>
+            ${q.explanation ? `<div class="text-xs text-slate-600 bg-slate-50 rounded-xl p-3 border border-slate-100"><strong>Explanation:</strong> ${q.explanation}</div>` : ''}
+          </div>
+        `;
+      }).join('');
+
+      const attempted = correct + incorrect;
+      const accuracy = attempted ? Math.round((correct / attempted) * 100) : 0;
+      const timeTakenSec = Math.max(0, testState.totalSec - Math.max(0, testState.timeLeftSec));
+      const timeStr = `${String(Math.floor(timeTakenSec / 60)).padStart(2, '0')}:${String(timeTakenSec % 60).padStart(2, '0')}`;
+      const maxScore = testState.questions.reduce((acc, q) => acc + Number(q.marks ?? 1), 0);
+      const scorePct = maxScore ? Math.max(0, Math.round((score / maxScore) * 100)) : 0;
+
+      document.getElementById('res-exam-title').textContent = `${BOARD_UI[selectedTestConfig.exam]?.name || selectedTestConfig.exam} — ${selectedTestConfig.subExam} (Set ${selectedTestConfig.setNo || 1})`;
+      document.getElementById('res-subtitle').textContent = `Total Questions: ${testState.questions.length} • Max Marks: ${maxScore}`;
+      document.getElementById('res-final-score').textContent = Number(score.toFixed(2));
+      document.getElementById('res-accuracy').textContent = `${accuracy}%`;
+      document.getElementById('res-correct').textContent = correct;
+      document.getElementById('res-incorrect').textContent = incorrect;
+      document.getElementById('res-skipped').textContent = skipped;
+      document.getElementById('res-time').textContent = timeStr;
+      document.getElementById('solutions-list').innerHTML = solHtml;
+
+      const attemptRecord = {
+        exam: selectedTestConfig.exam,
+        subExam: selectedTestConfig.subExam,
+        setNo: selectedTestConfig.setNo || 1,
+        date: new Date().toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' }),
+        score: Number(score.toFixed(2)),
+        maxScore,
+        scorePct,
+        accuracy,
+        correct,
+        incorrect,
+        skipped,
+        timeTakenSec,
+        timeStr
+      };
+      saveHistoryItem(attemptRecord);
+
+      const headers = { 'Content-Type': 'application/json' };
+      if (authSession?.token) headers.Authorization = `Bearer ${authSession.token}`;
+      fetch('/api/attempts', {
+        method: 'POST',
+        headers,
+        credentials: 'include',
+        body: JSON.stringify(attemptRecord)
+      }).catch(() => {});
+
+      navigate('result');
+    }
+
+    async function renderProgressView() {
+      const noteEl = document.getElementById('progress-sync-note');
+      let list = getHistory();
+
+      if (authSession?.token) {
+        try {
+          const res = await fetch('/api/attempts', {
+            headers: { Authorization: `Bearer ${authSession.token}` },
+            credentials: 'include',
+            cache: 'no-store'
+          });
+          if (res.ok) {
+            const serverList = await res.json();
+            if (Array.isArray(serverList)) {
+              list = serverList;
+              noteEl.textContent = `Synced with account (${authSession.user?.email}).`;
+            }
+          }
+        } catch {
+          noteEl.textContent = 'Offline mode: showing local browser storage history.';
+        }
+      } else {
+        noteEl.textContent = 'Guest mode: showing browser storage. Login to sync across devices.';
+      }
+
+      document.getElementById('prog-total-tests').textContent = list.length;
+
+      if (!list.length) {
+        document.getElementById('prog-avg-accuracy').textContent = '0%';
+        document.getElementById('prog-best-score').textContent = '0%';
+        document.getElementById('history-tbody').innerHTML = '';
+        document.getElementById('history-empty').classList.remove('hidden');
+        return;
+      }
+
+      document.getElementById('history-empty').classList.add('hidden');
+      const avgAcc = Math.round(list.reduce((a, b) => a + Number(b.accuracy || 0), 0) / list.length);
+      const bestPct = Math.max(...list.map(b => Number(b.scorePct || 0)));
+      document.getElementById('prog-avg-accuracy').textContent = `${avgAcc}%`;
+      document.getElementById('prog-best-score').textContent = `${bestPct}%`;
+
+      document.getElementById('history-tbody').innerHTML = list.map(r => `
+        <tr>
+          <td class="px-6 py-4 font-semibold text-slate-900">${BOARD_UI[r.exam]?.name || r.exam} — ${r.subExam}${r.setNo ? ` (Set ${r.setNo})` : ''}</td>
+          <td class="px-6 py-4 text-slate-500">${r.date || '-'}</td>
+          <td class="px-6 py-4 font-bold text-slate-900">${r.score} / ${r.maxScore ?? '-'}</td>
+          <td class="px-6 py-4 text-indigo-600 font-semibold">${r.accuracy}%</td>
+          <td class="px-6 py-4 text-slate-700">${r.correct} / ${r.incorrect} / ${r.skipped}</td>
+          <td class="px-6 py-4 text-slate-500 font-mono">${r.timeStr || '00:00'}</td>
+        </tr>
+      `).join('');
+    }
+  </script>
+</body>
+</html>

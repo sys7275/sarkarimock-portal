@@ -1,0 +1,9 @@
+{
+  "appId": "com.sarkarimock.app",
+  "appName": "SarkariMock",
+  "webDir": "public",
+  "server": {
+    "url": "http://localhost:3000",
+    "cleartext": true
+  }
+}
