@@ -554,7 +554,7 @@
       }
     }
 
- async function handleNativeGoogleSignIn() {
+    async function handleNativeGoogleSignIn() {
       const errEl = document.getElementById('auth-error');
       errEl.classList.add('hidden');
       try {
@@ -770,11 +770,20 @@
 
     window.addEventListener('DOMContentLoaded', async () => {
       const urlParams = new URLSearchParams(window.location.search);
-const redirectedToken = urlParams.get('authToken');
-if (redirectedToken) {
-  localStorage.setItem(AUTH_KEY, JSON.stringify({ token: redirectedToken, user: null }));
-  window.history.replaceState({}, document.title, window.location.pathname);
-}
+      const redirectedToken = urlParams.get('authToken');
+      if (redirectedToken) {
+        localStorage.setItem(AUTH_KEY, JSON.stringify({ token: redirectedToken, user: null }));
+        window.history.replaceState({}, document.title, window.location.pathname);
+      }
+
+      if (window.Capacitor?.isNativePlatform?.() && window.Capacitor?.Plugins?.GoogleAuth) {
+        window.Capacitor.Plugins.GoogleAuth.initialize({
+          clientId: DEFAULT_GOOGLE_CLIENT_ID,
+          scopes: ['profile', 'email'],
+          grantOfflineAccess: true,
+        });
+      }
+
       await verifyStoredSession();
       await loadPortalData();
       navigate('home');
