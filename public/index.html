@@ -581,11 +581,13 @@
 
       if (!googleBtnRendered) {
         container.innerHTML = '';
-        window.google.accounts.id.initialize({
-          client_id: clientId,
-          callback: handleGoogleCredentialResponse,
-          use_fedcm_for_prompt: false
-        });
+      window.google.accounts.id.initialize({
+  client_id: clientId,
+  callback: handleGoogleCredentialResponse,
+  ux_mode: 'redirect',
+  login_uri: 'https://sarkarimock-portal.onrender.com/api/auth/google/callback',
+  use_fedcm_for_prompt: false
+});
         window.google.accounts.id.renderButton(container, {
           theme: 'outline',
           size: 'large',
@@ -725,6 +727,12 @@
     }
 
     window.addEventListener('DOMContentLoaded', async () => {
+      const urlParams = new URLSearchParams(window.location.search);
+const redirectedToken = urlParams.get('authToken');
+if (redirectedToken) {
+  localStorage.setItem(AUTH_KEY, JSON.stringify({ token: redirectedToken, user: null }));
+  window.history.replaceState({}, document.title, window.location.pathname);
+}
       await verifyStoredSession();
       await loadPortalData();
       navigate('home');

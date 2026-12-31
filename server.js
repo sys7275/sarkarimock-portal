@@ -262,6 +262,34 @@ async function verifyGoogleIdToken(credential) {
   };
 }
 
+async function authenticateGoogleCredential(credential) {
+  const profile = await verifyGoogleIdToken(credential);
+  if (!profile) {
+    return { errorStatus: 401, error: 'Invalid or unverified Google token' };
+  }
+
+  let user = await User.findOne({ email: profile.email });
+  if (!user) {
+    user = await User.create({
+      _id: `usr_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+      name: profile.name,
+      email: profile.email,
+      provider: 'google',
+      googleSub: profile.sub,
+      passwordHash: null,
+      createdAt: new Date().toISOString()
+    });
+  } else if (!user.googleSub && profile.sub) {
+    user.googleSub = profile.sub;
+    await user.save();
+  }
+
+  return {
+    token: signToken(user),
+    user: { id: user._id, name: user.name, email: user.email }
+  };
+}
+
 app.post('/api/auth/google', async (req, res) => {
   const credential = String(req.body?.credential || '').trim();
   if (!credential) {
@@ -272,33 +300,41 @@ app.post('/api/auth/google', async (req, res) => {
   }
 
   try {
-    const profile = await verifyGoogleIdToken(credential);
-    if (!profile) {
-      return res.status(401).json({ error: 'Invalid or unverified Google token' });
+    const result = await authenticateGoogleCredential(credential);
+    if (result.error) {
+      return res.status(result.errorStatus).json({ error: result.error });
     }
-
-    let user = await User.findOne({ email: profile.email });
-    if (!user) {
-      user = await User.create({
-        _id: `usr_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
-        name: profile.name,
-        email: profile.email,
-        provider: 'google',
-        googleSub: profile.sub,
-        passwordHash: null,
-        createdAt: new Date().toISOString()
-      });
-    } else if (!user.googleSub && profile.sub) {
-      user.googleSub = profile.sub;
-      await user.save();
-    }
-
-    res.json({
-      token: signToken(user),
-      user: { id: user._id, name: user.name, email: user.email }
-    });
+    res.json({ token: result.token, user: result.user });
   } catch {
     res.status(502).json({ error: 'Unable to verify Google token right now' });
+  }
+});
+
+app.post('/api/auth/google/callback', express.urlencoded({ extended: false }), async (req, res) => {
+  const credential = String(req.body?.credential || '').trim();
+  if (!credential) {
+    return res.status(400).redirect('/?authError=missing_credential');
+  }
+  if (!GOOGLE_CLIENT_ID) {
+    return res.status(503).redirect('/?authError=google_not_configured');
+  }
+
+  try {
+    const result = await authenticateGoogleCredential(credential);
+    if (result.error) {
+      return res.status(result.errorStatus).redirect('/?authError=invalid_google_token');
+    }
+
+    res.cookie('sarkarimock_token', result.token, {
+      httpOnly: false,
+      sameSite: 'lax',
+      secure: true,
+      maxAge: 7 * 24 * 60 * 60 * 1000
+    });
+
+    return res.redirect(`/?authToken=${encodeURIComponent(result.token)}`);
+  } catch {
+    return res.status(502).redirect('/?authError=google_verify_failed');
   }
 });
 

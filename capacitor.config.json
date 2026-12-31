@@ -3,7 +3,6 @@
   "appName": "SarkariMock",
   "webDir": "public",
   "server": {
-    "url": "http://localhost:3000",
-    "cleartext": true
+    "url": "https://sarkarimock-portal.onrender.com"
   }
 }
