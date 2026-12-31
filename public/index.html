@@ -623,12 +623,13 @@
 
       if (!googleBtnRendered) {
         container.innerHTML = '';
-        window.google.accounts.id.initialize({
+       window.google.accounts.id.initialize({
           client_id: clientId,
           callback: handleGoogleCredentialResponse,
           ux_mode: 'redirect',
           login_uri: 'https://sarkarimock-portal.onrender.com/api/auth/google/callback',
-          use_fedcm_for_prompt: false
+          use_fedcm_for_prompt: false,
+          auto_select: false
         });
         window.google.accounts.id.renderButton(container, {
           theme: 'outline',
@@ -744,9 +745,24 @@
       }
     }
 
-    function logoutUser() {
+  async function logoutUser() {
       pendingAuthAction = null;
       setAuthSession(null);
+
+      // Server-side session/cookie clear (agar endpoint ho)
+      try {
+        await fetch('/api/auth/logout', {
+          method: 'POST',
+          credentials: 'include'
+        });
+      } catch {}
+
+      // Google GIS auto-select disable + button re-render allow
+      try {
+        window.google?.accounts?.id?.disableAutoSelect?.();
+      } catch {}
+      googleBtnRendered = false;
+
       if (!document.getElementById('view-progress').classList.contains('hidden') || !document.getElementById('view-cbt').classList.contains('hidden')) {
         navigate('home');
       }
