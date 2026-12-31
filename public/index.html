@@ -352,7 +352,7 @@
         <button id="auth-tab-signup" type="button" onclick="switchAuthMode('signup')" class="py-2 rounded-lg text-xs font-bold text-slate-600">Sign Up</button>
       </div>
 
-      <div class="space-y-2">
+     <div class="space-y-2">
         <div id="google-btn-container" class="flex justify-center min-h-[42px]"></div>
         <button id="google-fallback-btn" type="button" onclick="handleGoogleFallbackClick()"
           class="hidden w-full py-2.5 px-4 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 text-sm font-semibold flex items-center justify-center gap-2.5 transition">
@@ -364,6 +364,16 @@
           </svg>
           Continue with Google
         </button>
+
+        <button id="switch-google-account-btn" type="button" onclick="switchGoogleAccount()"
+          class="w-full py-2 px-3 rounded-xl border border-indigo-200 bg-indigo-50/60 hover:bg-indigo-100 text-indigo-700 text-xs font-semibold transition">
+          Switch Google Account (Account Chooser)
+        </button>
+        <p class="text-[11px] text-slate-500 text-center leading-snug">
+          Agar purani email hi aa rahi ho to <strong>Switch Google Account</strong> dabayein — zaroorat ho to
+          <a href="https://accounts.google.com/AccountChooser" target="_blank" rel="noopener noreferrer" class="text-indigo-600 underline font-medium">AccountChooser</a>
+          se account badal sakte hain.
+        </p>
       </div>
 
       <div class="relative flex items-center">
@@ -645,6 +655,34 @@
       const errEl = document.getElementById('auth-error');
       errEl.textContent = 'Google Sign-In script load nahi hua ya origin allow nahi hai. Network check karein.';
       errEl.classList.remove('hidden');
+    }
+
+
+function switchGoogleAccount() {
+      const errEl = document.getElementById('auth-error');
+      errEl.classList.add('hidden');
+
+      try {
+        window.google?.accounts?.id?.disableAutoSelect?.();
+      } catch {}
+
+      googleBtnRendered = false;
+      const container = document.getElementById('google-btn-container');
+      if (container) container.innerHTML = '';
+
+      // Fresh modal state + Google AccountChooser open (external browser / Custom Tab)
+      const chooserUrl = 'https://accounts.google.com/AccountChooser';
+      try {
+        window.open(chooserUrl, '_blank', 'noopener,noreferrer');
+      } catch {}
+
+      initGoogleAuth();
+      errEl.textContent = 'Auto-select reset ho gaya hai. AccountChooser mein dusri Gmail select karke wapas app mein Continue with Google dabayein.';
+      errEl.classList.remove('hidden');
+    }
+
+    function handleGoogleFallbackClick() {
+      switchGoogleAccount();
     }
 
     async function handleGoogleCredentialResponse(response) {
