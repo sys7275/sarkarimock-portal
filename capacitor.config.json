@@ -4,5 +4,12 @@
   "webDir": "public",
   "server": {
     "url": "https://sarkarimock-portal.onrender.com"
+  },
+  "plugins": {
+    "GoogleAuth": {
+      "scopes": ["profile", "email"],
+      "serverClientId": "230304156512-7l9m4a0jtkbpge0ilp2g5dumaeote5av.apps.googleusercontent.com",
+      "forceCodeForRefreshToken": true
+    }
   }
 }

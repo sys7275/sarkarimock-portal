@@ -554,7 +554,51 @@
       }
     }
 
+ async function handleNativeGoogleSignIn() {
+      const errEl = document.getElementById('auth-error');
+      errEl.classList.add('hidden');
+      try {
+        const googleUser = await window.Capacitor.Plugins.GoogleAuth.signIn();
+        const idToken = googleUser?.authentication?.idToken;
+        if (!idToken) throw new Error('Google ID token nahi mila.');
+
+        const res = await fetch('/api/auth/google', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          credentials: 'include',
+          body: JSON.stringify({ credential: idToken })
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || 'Google login failed');
+
+        setAuthSession(data);
+        closeAuthModal();
+        await loadPortalData().catch(() => {});
+        if (pendingAuthAction) {
+          runPendingAuthAction();
+        } else if (!document.getElementById('view-progress').classList.contains('hidden')) {
+          renderProgressView();
+        } else {
+          navigate('home');
+        }
+      } catch (err) {
+        errEl.textContent = err.message || 'Google login cancelled';
+        errEl.classList.remove('hidden');
+      }
+    }
+
     async function initGoogleAuth() {
+      const container = document.getElementById('google-btn-container');
+      const fallback = document.getElementById('google-fallback-btn');
+
+      // Android APK (Capacitor) ke liye native Google popup
+      if (window.Capacitor?.isNativePlatform?.() && window.Capacitor?.Plugins?.GoogleAuth) {
+        container.classList.add('hidden');
+        fallback.classList.remove('hidden');
+        fallback.onclick = handleNativeGoogleSignIn;
+        return;
+      }
+
       try {
         const res = await fetch('/api/auth/config', { credentials: 'include', cache: 'no-store' });
         if (res.ok) {
@@ -566,8 +610,6 @@
         }
       } catch {}
 
-      const container = document.getElementById('google-btn-container');
-      const fallback = document.getElementById('google-fallback-btn');
       const clientId = googleAuthConfig.googleClientId || DEFAULT_GOOGLE_CLIENT_ID;
 
       if (!googleAuthConfig.googleEnabled || !clientId || !window.google?.accounts?.id) {
@@ -581,13 +623,13 @@
 
       if (!googleBtnRendered) {
         container.innerHTML = '';
-      window.google.accounts.id.initialize({
-  client_id: clientId,
-  callback: handleGoogleCredentialResponse,
-  ux_mode: 'redirect',
-  login_uri: 'https://sarkarimock-portal.onrender.com/api/auth/google/callback',
-  use_fedcm_for_prompt: false
-});
+        window.google.accounts.id.initialize({
+          client_id: clientId,
+          callback: handleGoogleCredentialResponse,
+          ux_mode: 'redirect',
+          login_uri: 'https://sarkarimock-portal.onrender.com/api/auth/google/callback',
+          use_fedcm_for_prompt: false
+        });
         window.google.accounts.id.renderButton(container, {
           theme: 'outline',
           size: 'large',
@@ -597,7 +639,7 @@
         googleBtnRendered = true;
       }
     }
-
+    
     function handleGoogleFallbackClick() {
       const errEl = document.getElementById('auth-error');
       errEl.textContent = 'Google Sign-In script load nahi hua ya origin allow nahi hai. Network check karein.';
