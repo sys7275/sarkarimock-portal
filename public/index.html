@@ -39,7 +39,8 @@
     startup: { typeset: false }
   };
 </script>
-<script id="MathJax-script" async src="vendor/tex-svg.js"></script>  <style>
+<script id="MathJax-script" async src="vendor/tex-svg.js"></script> 
+ <style>
     ::-webkit-scrollbar { width: 6px; height: 6px; }
     ::-webkit-scrollbar-track { background: #f1f5f9; }
     ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
@@ -51,6 +52,12 @@
       background-color: #eef2ff;
       color: #312e81;
     }
+    #q-text mjx-container[display="true"],
+#solutions-list mjx-container[display="true"] {
+  max-width: 100%;
+  overflow-x: auto;
+  overflow-y: hidden;
+}
     .option-card input:checked + div .option-badge {
       background-color: #4f46e5;
       color: #ffffff;
@@ -1321,6 +1328,19 @@ function switchGoogleAccount() {
       m.classList.remove('flex');
     }
 
+function fitMath(target) {
+  target.querySelectorAll('mjx-container[display="true"]').forEach(box => {
+    box.style.fontSize = '';
+    const svg = box.querySelector('svg');
+    if (!svg) return;
+    const need = svg.getBoundingClientRect().width;
+    const have = box.clientWidth;
+    if (have && need > have) {
+      box.style.fontSize = Math.max(0.65, (have / need) * 0.98) * 100 + '%';
+    }
+  });
+}
+
 function renderMath(el, tries = 0) {
   const target = el || document.getElementById('cbt-question-area');
   if (!target) return;
@@ -1329,7 +1349,9 @@ function renderMath(el, tries = 0) {
     return;
   }
   window.MathJax.typesetClear?.([target]);
-  window.MathJax.typesetPromise([target]).catch(console.error);
+  window.MathJax.typesetPromise([target])
+    .then(() => fitMath(target))
+    .catch(console.error);
 }
 
 
