@@ -29,6 +29,17 @@
       }
     }
   </script>
+  <script>
+  window.MathJax = {
+    tex: {
+      inlineMath: [['$', '$'], ['\\(', '\\)']],
+      displayMath: [['$$', '$$'], ['\\[', '\\]']]
+    },
+    svg: { fontCache: 'global' },
+    startup: { typeset: false }
+  };
+</script>
+<script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js"></script>
   <style>
     ::-webkit-scrollbar { width: 6px; height: 6px; }
     ::-webkit-scrollbar-track { background: #f1f5f9; }
@@ -1207,6 +1218,8 @@ function switchGoogleAccount() {
 
       document.getElementById('btn-prev').disabled = idx === 0;
       document.getElementById('btn-save-next').textContent = idx === testState.questions.length - 1 ? 'Save' : 'Save & Next →';
+    
+    renderMath(document.getElementById('cbt-question-area'));
     }
 
     function selectOption(oIdx) {
@@ -1309,6 +1322,14 @@ function switchGoogleAccount() {
       m.classList.remove('flex');
     }
 
+function renderMath(el) {
+      const target = el || document.getElementById('cbt-question-area');
+      if (!target || !window.MathJax?.typesetPromise) return;
+      window.MathJax.typesetClear?.([target]);
+      window.MathJax.typesetPromise([target]).catch(() => {});
+    }
+
+
     async function finishTest() {
       closeSubmitModal();
       clearInterval(testState.timerInterval);
@@ -1366,6 +1387,8 @@ function switchGoogleAccount() {
       document.getElementById('res-skipped').textContent = skipped;
       document.getElementById('res-time').textContent = timeStr;
       document.getElementById('solutions-list').innerHTML = solHtml;
+
+renderMath(document.getElementById('solutions-list'));
 
       const attemptRecord = {
         exam: selectedTestConfig.exam,
