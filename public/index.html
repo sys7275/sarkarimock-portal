@@ -39,8 +39,7 @@
     startup: { typeset: false }
   };
 </script>
-<script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js"></script>
-  <style>
+<script id="MathJax-script" async src="vendor/tex-svg.js"></script>  <style>
     ::-webkit-scrollbar { width: 6px; height: 6px; }
     ::-webkit-scrollbar-track { background: #f1f5f9; }
     ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
@@ -1322,12 +1321,16 @@ function switchGoogleAccount() {
       m.classList.remove('flex');
     }
 
-function renderMath(el) {
-      const target = el || document.getElementById('cbt-question-area');
-      if (!target || !window.MathJax?.typesetPromise) return;
-      window.MathJax.typesetClear?.([target]);
-      window.MathJax.typesetPromise([target]).catch(() => {});
-    }
+function renderMath(el, tries = 0) {
+  const target = el || document.getElementById('cbt-question-area');
+  if (!target) return;
+  if (!window.MathJax?.typesetPromise) {
+    if (tries < 100) setTimeout(() => renderMath(target, tries + 1), 200);
+    return;
+  }
+  window.MathJax.typesetClear?.([target]);
+  window.MathJax.typesetPromise([target]).catch(console.error);
+}
 
 
     async function finishTest() {
